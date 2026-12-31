@@ -18,5 +18,5 @@ export default async function AdminPage() {
     return <NotAllowed />;
   }
 
-  return <AdminPanel {...await getAdminLists()} />;
+  return <AdminPanel lists={await getAdminLists()} />;
 }

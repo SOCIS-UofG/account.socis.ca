@@ -1,98 +1,48 @@
 "use client";
 
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import { Chips } from "@/ui/forms/Chips";
-import { Field } from "@/ui/forms/Field";
 import { Header } from "@/ui/Header";
-import { type Person, PersonRow } from "./PersonRow";
+import { type SiteLinks } from "@/ui/siteLinks";
+import { LinksTable } from "./LinksTable";
+import { type Pdf, PdfsTable } from "./PdfsTable";
+import { type Person } from "./PersonRow";
+import { type ContentList, ContentTable, PeopleList } from "./SearchLists";
 
-export interface ContentRow {
-  id: string;
-  name: string;
-  /** The day of an event, or what a club or project says about itself. */
-  about: string;
-  going?: number;
-  editUrl: string;
-}
+const TABS = [
+  "People",
+  "Events",
+  "Clubs",
+  "Projects",
+  "Links",
+  "PDFs",
+] as const;
 
-export interface ContentList {
-  rows: ContentRow[];
-  newLabel: string;
-  newUrl: string;
-}
+type Tab = (typeof TABS)[number];
 
-const PEOPLE = "People";
-
-type ContentName = "Events" | "Clubs" | "Projects";
-type ListName = typeof PEOPLE | ContentName;
-
-const LIST_NAMES: ListName[] = [PEOPLE, "Events", "Clubs", "Projects"];
-
-interface AdminPanelProps {
+export interface AdminLists {
   people: Person[];
-  content: Record<ContentName, ContentList>;
+  content: Record<"Events" | "Clubs" | "Projects", ContentList>;
+  links: SiteLinks;
+  pdfs: Pdf[];
 }
 
-function matches(search: string, ...texts: string[]): boolean {
-  const wanted = search.trim().toLowerCase();
-
-  return texts.some((text) => text.toLowerCase().includes(wanted));
+function TabContent({ tab, lists }: { tab: Tab; lists: AdminLists }) {
+  switch (tab) {
+    case "People":
+      return <PeopleList people={lists.people} />;
+    case "Links":
+      return <LinksTable links={lists.links} />;
+    case "PDFs":
+      return <PdfsTable pdfs={lists.pdfs} />;
+    default:
+      // The key empties the search when you go to another list
+      return <ContentTable key={tab} {...lists.content[tab]} />;
+  }
 }
 
-function Table({ heads, children }: { heads: string[]; children: ReactNode }) {
-  return (
-    <table>
-      <thead>
-        <tr>
-          {heads.map((head) => (
-            <th key={head}>
-              {head || <span className="hidden">Actions</span>}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>{children}</tbody>
-    </table>
-  );
-}
-
-function ContentTable({ rows }: { rows: ContentRow[] }) {
-  return (
-    <Table heads={["Name", "About", ""]}>
-      {rows.map(({ id, name, about, going, editUrl }) => (
-        <tr key={id}>
-          <td>
-            <b>{name}</b>
-          </td>
-          <td>
-            {about}
-            {going !== undefined && `, ${going} going`}
-          </td>
-          <td>
-            <a className="button plain" href={editUrl}>
-              Edit
-            </a>
-          </td>
-        </tr>
-      ))}
-    </Table>
-  );
-}
-
-export function AdminPanel({ people, content }: AdminPanelProps) {
-  const [list, setList] = useState<ListName>(PEOPLE);
-  const [search, setSearch] = useState("");
-  const current = list === PEOPLE ? null : content[list];
-  const shownPeople = people.filter(({ name, email }) =>
-    matches(search, name, email),
-  );
-  const shownRows = current?.rows.filter(({ name }) => matches(search, name));
-  const isEmpty = (shownRows ?? shownPeople).length === 0;
-
-  const pickList = (name: ListName): void => {
-    setList(name);
-    setSearch("");
-  };
+export function AdminPanel({ lists }: { lists: AdminLists }) {
+  const [tab, setTab] = useState<Tab>("People");
 
   return (
     <>
@@ -101,39 +51,16 @@ export function AdminPanel({ people, content }: AdminPanelProps) {
         tools={
           <Chips
             label="What to manage"
-            options={LIST_NAMES}
-            picked={list}
-            onPick={pickList}
+            options={TABS}
+            picked={tab}
+            onPick={setTab}
           />
         }
       >
         Only admins see this page.
       </Header>
       <section className="band raised">
-        <div className="bar">
-          <Field
-            name="search"
-            label="Search"
-            type="search"
-            hint="Type a name"
-            value={search}
-            onType={setSearch}
-          />
-          {current && (
-            <a className="button big" href={current.newUrl}>
-              {current.newLabel}
-            </a>
-          )}
-        </div>
-        {isEmpty && <p>Nothing here.</p>}
-        {!isEmpty && shownRows && <ContentTable rows={shownRows} />}
-        {!isEmpty && !shownRows && (
-          <Table heads={["Name", "Roles", "Can do", ""]}>
-            {shownPeople.map((person) => (
-              <PersonRow key={person.id} person={person} />
-            ))}
-          </Table>
-        )}
+        <TabContent tab={tab} lists={lists} />
       </section>
     </>
   );

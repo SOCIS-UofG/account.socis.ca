@@ -7,7 +7,7 @@ import { getUser } from "@/server/session";
 import { EventPoster } from "@/ui/EventPoster";
 import { Header } from "@/ui/Header";
 import { SignInFirst } from "@/ui/notices";
-import { isPhoto } from "@/ui/picture";
+import { isUpload } from "@/ui/picture";
 import { getPosition } from "@/ui/roles";
 import { SITES } from "@/ui/sites";
 
@@ -43,7 +43,7 @@ export default async function AccountPage() {
         name={user.name}
         email={user.email}
         note={`SOCIS ${title}`}
-        photo={isPhoto(user.image) ? user.image : undefined}
+        photo={isUpload(user.image) ? user.image : undefined}
       />
       <section className="band">
         <h2 className="title">

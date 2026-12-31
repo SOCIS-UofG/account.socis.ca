@@ -1,12 +1,12 @@
 import "server-only";
 import { del, put } from "@vercel/blob";
 import { randomUUID } from "node:crypto";
-import { ART_COUNT, isPhoto, toArtImage } from "@/ui/picture";
+import { ART_COUNT, isUpload, toArtImage } from "@/ui/picture";
 
 const MOST_BYTES = 4 * 1024 * 1024;
 const JPEG_START = [0xff, 0xd8, 0xff];
 
-export class PhotoError extends Error {}
+export class UploadError extends Error {}
 
 /** Looks at the file itself, because the name and the type can say anything. */
 function isJpeg(bytes: Uint8Array): boolean {
@@ -15,13 +15,13 @@ function isJpeg(bytes: Uint8Array): boolean {
 
 async function uploadPhoto(photo: File): Promise<string> {
   if (photo.size > MOST_BYTES) {
-    throw new PhotoError("That photo's too big. Try a smaller one.");
+    throw new UploadError("That photo's too big. Try a smaller one.");
   }
 
   const bytes = new Uint8Array(await photo.arrayBuffer());
 
   if (!isJpeg(bytes)) {
-    throw new PhotoError("That file isn't a photo we can read.");
+    throw new UploadError("That file isn't a photo we can read.");
   }
 
   const { url } = await put(`${randomUUID()}.jpg`, Buffer.from(bytes), {
@@ -55,8 +55,8 @@ export async function savePicture(
 }
 
 /** Deletes a photo nobody uses anymore. The site still works if this fails, so it only gets logged. */
-export async function deletePhoto(image: string): Promise<void> {
-  if (!isPhoto(image)) {
+export async function deleteUpload(image: string): Promise<void> {
+  if (!isUpload(image)) {
     return;
   }
 
@@ -79,13 +79,13 @@ export async function replacePicture(
     await save(image);
   } catch (error) {
     if (image !== current) {
-      await deletePhoto(image);
+      await deleteUpload(image);
     }
 
     throw error;
   }
 
   if (image !== current) {
-    await deletePhoto(current);
+    await deleteUpload(current);
   }
 }

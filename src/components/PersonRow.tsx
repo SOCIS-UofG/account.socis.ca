@@ -25,8 +25,55 @@ const PERMISSION_LABELS = [
 
 const ADD_ROLE = "Add a role";
 
-export function PersonRow({ person }: { person: Person }) {
-  const { id, name, email, roles, permissions } = person;
+interface PersonRowProps {
+  person: Person;
+  onClose: () => void;
+}
+
+function PersonName({ person: { name, email } }: { person: Person }) {
+  return (
+    <>
+      <b>{name}</b>
+      <small>{email}</small>
+    </>
+  );
+}
+
+export function PersonRow({
+  person,
+  onEdit,
+}: {
+  person: Person;
+  onEdit: () => void;
+}) {
+  const allowed = PERMISSION_LABELS.filter(({ permission }) =>
+    person.permissions.includes(permission),
+  );
+
+  return (
+    <tr>
+      <td>
+        <PersonName person={person} />
+      </td>
+      <td>{person.roles.join(", ")}</td>
+      <td>{allowed.map(({ label }) => label).join(", ")}</td>
+      <td>
+        <button
+          type="button"
+          className="button plain"
+          aria-label={`Edit ${person.name}`}
+          onClick={onEdit}
+        >
+          Edit
+        </button>
+      </td>
+    </tr>
+  );
+}
+
+/** The same row, with everything you can change about them. */
+export function PersonEditor({ person, onClose }: PersonRowProps) {
+  const { id, name, roles, permissions } = person;
   const rolesAction = useAction(setRoles);
   const permissionAction = useAction(setPermission);
   const deleteAction = useAction(deleteUser);
@@ -53,8 +100,7 @@ export function PersonRow({ person }: { person: Person }) {
   return (
     <tr>
       <td>
-        <b>{name}</b>
-        <small>{email}</small>
+        <PersonName person={person} />
         {failed && <ResultLine result={failed.result} />}
       </td>
       <td>
@@ -82,30 +128,30 @@ export function PersonRow({ person }: { person: Person }) {
         </div>
       </td>
       <td>
-        <div className="pairs">
-          {PERMISSION_LABELS.map(({ permission, label }) => {
-            const isOn = permissions.includes(permission);
-
-            return (
-              <button
-                key={permission}
-                type="button"
-                className="chip"
-                aria-pressed={isOn}
-                disabled={isBusy}
-                onClick={() => permissionAction.run(id, permission, !isOn)}
-              >
-                {label}
-              </button>
-            );
-          })}
-        </div>
+        {PERMISSION_LABELS.map(({ permission, label }) => (
+          <label key={permission} className="check">
+            <input
+              type="checkbox"
+              checked={permissions.includes(permission)}
+              disabled={isBusy}
+              onChange={({ target }) =>
+                permissionAction.run(id, permission, target.checked)
+              }
+            />
+            {label}
+          </label>
+        ))}
       </td>
       <td>
-        <DeleteButton
-          isDisabled={isBusy}
-          onDelete={() => deleteAction.run(id)}
-        />
+        <div className="row">
+          <button type="button" className="button" onClick={onClose}>
+            Done
+          </button>
+          <DeleteButton
+            isDisabled={isBusy}
+            onDelete={() => deleteAction.run(id)}
+          />
+        </div>
       </td>
     </tr>
   );
