@@ -1,32 +1,10 @@
-"use client";
+import { SIGN_OUT_PATH } from "@/ui/sites";
 
-import { signOut } from "next-auth/react";
-import { useState } from "react";
-import { SITES } from "@/ui/sites";
-
-/** Signs you out on every SOCIS site, because they all share the cookie. */
+/** A plain link, because Next.js opens its own links early, and that would sign you out. */
 export function SignOutButton() {
-  const [isBusy, setIsBusy] = useState(false);
-
-  const handleClick = async (): Promise<void> => {
-    setIsBusy(true);
-
-    try {
-      await signOut({ redirect: false });
-      window.location.assign(SITES.home);
-    } catch {
-      setIsBusy(false);
-    }
-  };
-
   return (
-    <button
-      type="button"
-      className="button big plain"
-      disabled={isBusy}
-      onClick={handleClick}
-    >
+    <a className="button big plain" href={SIGN_OUT_PATH}>
       Sign out
-    </button>
+    </a>
   );
 }

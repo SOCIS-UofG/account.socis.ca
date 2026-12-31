@@ -1,5 +1,7 @@
 # account.socis.ca
 
+It's live at https://account-socisuofg.vercel.app.
+
 Your card and the events you're going to. Admins also get `/admin`, where they manage people and find everything else.
 
 ![The site](docs/screenshot.png)
@@ -39,8 +41,9 @@ It's on http://localhost:3000. Uploading photos only works on Vercel. `npm run c
 ## Good to know
 
 - Every action in `src/server` checks who you are and what you're allowed to do. Do that in new ones too, because hiding a button doesn't stop anybody.
-- People sign in on auth.socis.ca. This site only reads the cookie, so `NEXTAUTH_SECRET` has to match.
-- All the sites share one database, and only auth.socis.ca's build updates its tables. If you edit `prisma/schema.prisma`, edit it in every repo and deploy auth.socis.ca first.
+- People type their password on the auth site, and come back here with a ticket that `src/server/signIn.ts` trades for a cookie. `NEXTAUTH_SECRET` has to be the same on every site.
+- All the sites share one database, and only the auth.socis.ca repo's build updates its tables. If you edit `prisma/schema.prisma`, edit it in every repo and deploy auth.socis.ca first.
+- The addresses of all the sites are in `src/ui/sites.ts`. Previews use the ones that start with `dev-`, like https://dev-socisuofg.vercel.app.
 
 ## License
 
