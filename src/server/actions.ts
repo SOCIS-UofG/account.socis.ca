@@ -5,10 +5,10 @@ import { z } from "zod";
 import { type Result } from "@/ui/forms/useAction";
 import { getRoleOptions } from "@/ui/roles";
 import { db } from "./db";
-import { catchPhotoErrors, getFirstError, GONE, NOT_ALLOWED } from "./forms";
+import { catchUploadErrors, getFirstError, GONE, NOT_ALLOWED } from "./forms";
 import { LONGEST_NAME } from "./limits";
 import { PERMISSIONS } from "./permissions";
-import { deletePhoto, replacePicture } from "./photos";
+import { deleteUpload, replacePicture } from "./photos";
 import { getUser, getUserWho } from "./session";
 
 const idSchema = z.string().min(1);
@@ -37,7 +37,7 @@ export async function saveProfile(form: FormData): Promise<Result> {
   // There's no picking an algorithm here, only photos
   form.delete("art");
 
-  const result = await catchPhotoErrors(() =>
+  const result = await catchUploadErrors(() =>
     replacePicture(form, user.image, (image) =>
       db.user.update({
         where: { id: user.id },
@@ -154,7 +154,7 @@ export async function deleteUser(rawId: string): Promise<Result> {
       WHERE ${id} = ANY(rsvps)`,
     db.user.delete({ where: { id } }),
   ]);
-  await deletePhoto(person.image);
+  await deleteUpload(person.image);
   revalidatePath("/admin");
 
   return { message: "Deleted." };

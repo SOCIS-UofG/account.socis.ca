@@ -1,7 +1,7 @@
 import "server-only";
 import { type z } from "zod";
 import { type Result } from "@/ui/forms/useAction";
-import { PhotoError } from "./photos";
+import { UploadError } from "./photos";
 
 export const NOT_ALLOWED: Result = {
   error: "Your account can't do this. Try signing in again.",
@@ -13,7 +13,7 @@ export function getFirstError({ issues }: z.ZodError): Result {
 }
 
 /** Photo problems get told to the person. Everything else is ours, so it ends up in the logs. */
-export async function catchPhotoErrors(
+export async function catchUploadErrors(
   save: () => Promise<void>,
 ): Promise<Result> {
   try {
@@ -21,7 +21,7 @@ export async function catchPhotoErrors(
 
     return {};
   } catch (error) {
-    if (error instanceof PhotoError) {
+    if (error instanceof UploadError) {
       return { error: error.message };
     }
 
