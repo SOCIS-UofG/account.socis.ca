@@ -1,30 +1,30 @@
-import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
-import "@/styles/globals.css";
-import Provider from "@/lib/trpc/Provider";
+import { type Metadata, type Viewport } from "next";
+import { type ReactNode } from "react";
+import { getUser } from "@/server/session";
+import { Shell } from "@/ui/Shell";
+import { SITES } from "@/ui/sites";
 
-const poppins = Poppins({
-  subsets: ["latin"],
-  display: "swap",
-  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
-});
+export const dynamic = "force-dynamic";
+
+export const viewport: Viewport = { themeColor: "#0b0b0c" };
 
 export const metadata: Metadata = {
-  title: "SOCIS | Account",
-  description:
-    "The Society of Computing and Information Science (SOCIS) is a student organization at the University of Guelph.",
+  metadataBase: new URL(SITES.account),
+  title: { default: "Account | SOCIS", template: "%s | SOCIS" },
+  description: "Your SOCIS card and the events you're going to.",
+  openGraph: { siteName: "SOCIS", type: "website" },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: {
+  children: ReactNode;
+}) {
+  const user = await getUser();
+
   return (
-    <html lang="en">
-      <body className={poppins.className}>
-        <Provider>{children}</Provider>
-      </body>
-    </html>
+    <Shell site="account" isSignedIn={user !== null}>
+      {children}
+    </Shell>
   );
 }

@@ -54,6 +54,11 @@ model Initiative {
   image       String
 }
 
-// npx prisma migrate dev --name init
-// npx prisma db push
-// npx prisma generate
+// Counts emails and sign-ins on auth.socis.ca, so nobody can send or try too many
+model Attempt {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  key       String
+
+  @@index([key, createdAt])
+}
