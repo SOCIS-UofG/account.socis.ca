@@ -12,6 +12,7 @@ const SECURITY_HEADERS = [
 
 const config: NextConfig = {
   poweredByHeader: false,
+  agentRules: false,
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "*.public.blob.vercel-storage.com" },
@@ -19,7 +20,10 @@ const config: NextConfig = {
   },
 
   // Photos get shrunk in the browser first, so they fit in this
-  experimental: { serverActions: { bodySizeLimit: "4.4mb" } },
+  experimental: {
+    agentUpgrade: false,
+    serverActions: { bodySizeLimit: "4.4mb" },
+  },
 
   headers: async () => [{ source: "/(.*)", headers: SECURITY_HEADERS }],
 
