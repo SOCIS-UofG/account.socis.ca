@@ -5,34 +5,23 @@ import { db } from "./db";
 import { can, type Permission } from "./permissions";
 
 const IS_SECURE = process.env.NODE_ENV !== "development";
-const DOMAIN_PARTS = 2;
 
-/** "events.socis.ca" and "socis.ca" both give ".socis.ca", so one sign-in works on all of them. */
-function getCookieDomain(): string {
-  const { hostname } = new URL(
-    process.env.NEXTAUTH_URL ?? "http://localhost:3000",
-  );
+export const SESSION_COOKIE = {
+  name: IS_SECURE
+    ? "__Secure-next-auth.session-token"
+    : "next-auth.session-token",
+  options: {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    secure: IS_SECURE,
+  },
+} as const;
 
-  return `.${hostname.split(".").slice(-DOMAIN_PARTS).join(".")}`;
-}
-
-/** Signing in happens on auth.socis.ca. The other sites only read the cookie, so these have to match it. */
+/** Passwords are only checked on the auth site. The other ones just read their cookie. */
 export const authOptions: NextAuthOptions = {
   providers: [],
-  cookies: {
-    sessionToken: {
-      name: IS_SECURE
-        ? "__Secure-next-auth.session-token"
-        : "next-auth.session-token",
-      options: {
-        httpOnly: true,
-        sameSite: "lax",
-        path: "/",
-        domain: getCookieDomain(),
-        secure: IS_SECURE,
-      },
-    },
-  },
+  cookies: { sessionToken: SESSION_COOKIE },
 };
 
 /** The person who's signed in. Never add their password or secret here. */
